@@ -1,0 +1,29 @@
+[package]
+name = "coffeeclock-firmware"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[features]
+adapter-check = []
+
+[dependencies]
+coffeeclock-core = { path = ".." }
+
+[target.'cfg(target_os = "espidf")'.dependencies]
+esp-idf-sys = { version = "0.38", features = ["binstart"] }
+
+[build-dependencies]
+embuild = { version = "0.33", features = ["espidf"] }
+
+[package.metadata.esp-idf-sys]
+esp_idf_version = "v5.5.5"
+esp_idf_sdkconfig_defaults = ["sdkconfig.defaults"]
+
+[[package.metadata.esp-idf-sys.extra_components]]
+component_dirs = ["components/coffeeclock"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

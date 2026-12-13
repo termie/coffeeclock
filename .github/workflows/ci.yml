@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        env:
+          GIT_DEFAULT_HASH: sha256 # Match the repository's object format.
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - uses: cachix/cachix-action@3ba601ff5bbb07c7220846facfa2cd81eeee15a1 # v16
+        with:
+          name: devenv
+      - name: Install devenv
+        run: nix profile add nixpkgs#devenv
+      - name: Run host acceptance and regression tests
+        shell: devenv shell -- bash -e {0}
+        run: |
+          cargo test --locked
+          cargo test --manifest-path firmware/Cargo.toml --locked
+          python -m unittest discover -s tests
+          python -m unittest discover -s firmware/tests -p 'test_*.py'
+      - name: Install cross-build tools
+        shell: devenv shell -- bash -e {0}
+        run: |
+          cargo install --locked espup --version 0.19.0
+          cargo install --locked ldproxy --version 0.3.5
+      - name: Install Espressif Rust toolchain
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: devenv shell -- espup install --std --targets esp32s2 --toolchain-version 1.100.0.0
+      - name: Cross-build ESP32-S2 firmware
+        run: devenv shell -- bash firmware/build.sh

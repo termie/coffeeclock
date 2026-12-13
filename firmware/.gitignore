@@ -1,0 +1,10 @@
+/target/
+/sdkconfig
+/sdkconfig.old
+/.embuild/
+# Provisioning output contains credentials. Keep it outside the checkout anyway.
+*.bin
+*.csv.private
+!/resources/*.bin
+__pycache__/
+!/tests/fixtures/*.bin

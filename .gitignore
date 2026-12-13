@@ -1,3 +1,22 @@
 settings.toml
 .venv/
 __pycache__/
+
+# Devenv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+
+# direnv
+.direnv
+
+# pre-commit
+.pre-commit-config.yaml
+
+# Rust host build output and local native provisioning secrets
+/target/
+/firmware/settings*.toml
+/firmware/*config*.bin
+/settings.*.toml
+!/settings.example.toml
+/coffeeclock-config*.bin

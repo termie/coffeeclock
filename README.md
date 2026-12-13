@@ -157,3 +157,26 @@ With the default thresholds, you'll see `battery < 20%` in the footer below 20% 
 ### Check the serial console
 
 For sync messages, sleep durations, and errors, open the USB serial console at 115200 baud. You'll usually find it at `/dev/ttyACM0` on Linux, `/dev/cu.usbmodem*` on macOS, or a `COM` port on Windows. See [Adafruit's serial console guide](https://learn.adafruit.com/adafruit-magtag/connecting-to-the-serial-console) if you need help connecting.
+
+## Native Rust port (separate from CircuitPython)
+
+`src/` is the host-testable Rust core; `firmware/` is real ESP32-S2/MagTag
+2025 firmware using ESP-IDF 5.5.5. The CircuitPython instructions above remain
+valid; `device/code.py` and `deploy.py` are unchanged reference/fallback paths.
+No attached board is required for these checks:
+
+```sh
+devenv shell -- cargo test --locked
+devenv shell -- cargo test --manifest-path firmware/Cargo.toml --locked
+devenv shell -- python -m unittest discover -s tests
+devenv shell -- python -m unittest discover -s firmware/tests -p 'test_*.py'
+```
+
+Core acceptance tests include a live differential trace against the Python app
+(mocked hardware only); firmware tests include complete Python-derived pixel
+fixtures. See [firmware/README.md](firmware/README.md) for the cross-build,
+private settings provisioning, and **later, explicit-port flashing** instructions.
+Native installation changes the partition map and can destroy `CIRCUITPY`:
+back up the existing app/settings first. Cross-compilation/linking is verified;
+physical behavior is not. The embedded font currently supports visible ASCII,
+not all CircuitPython Unicode extras.
